@@ -44,6 +44,7 @@ export interface EntryChanges {
 export interface ReaderSettings {
   baseUrl: string;
   apiKey: string;
+  allowInvalidCerts: boolean;
 }
 
 export interface ConnectionInfo {

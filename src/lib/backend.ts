@@ -71,7 +71,7 @@ const demoBackend: ReaderBackend = {
     // No-op in browser demo.
   },
   async getSettings() {
-    return { baseUrl: "https://demo.miniflux.app", apiKey: "demo" };
+    return { baseUrl: "https://demo.miniflux.app", apiKey: "demo", allowInvalidCerts: false };
   },
   async testConnection(settings: ReaderSettings): Promise<ConnectionInfo> {
     return { baseUrl: settings.baseUrl, username: "demo", version: "demo" };

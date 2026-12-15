@@ -18,6 +18,7 @@ export function SettingsDialog({
 }) {
   const [baseUrl, setBaseUrl] = useState("");
   const [apiKey, setApiKey] = useState("");
+  const [allowInvalidCerts, setAllowInvalidCerts] = useState(false);
   const [busy, setBusy] = useState(false);
   const [loadingSettings, setLoadingSettings] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -35,6 +36,7 @@ export function SettingsDialog({
         if (cancelled) return;
         setBaseUrl(settings.baseUrl);
         setApiKey(settings.apiKey);
+        setAllowInvalidCerts(settings.allowInvalidCerts);
       })
       .catch((loadError: unknown) => {
         if (!cancelled) setError(errorMessage(loadError));
@@ -56,7 +58,7 @@ export function SettingsDialog({
     setError(null);
     setConnectionInfo(null);
     try {
-      const info = await backend.testConnection({ baseUrl, apiKey });
+      const info = await backend.testConnection({ baseUrl, apiKey, allowInvalidCerts });
       setConnectionInfo(info);
     } catch (testError) {
       setError(errorMessage(testError));
@@ -71,7 +73,7 @@ export function SettingsDialog({
     setError(null);
     setConnectionInfo(null);
     try {
-      const info = await backend.saveSettings({ baseUrl, apiKey });
+      const info = await backend.saveSettings({ baseUrl, apiKey, allowInvalidCerts });
       setConnectionInfo(info);
       onSaved(info);
     } catch (saveError) {
@@ -118,6 +120,21 @@ export function SettingsDialog({
               autoComplete="off"
               className="w-full rounded border border-slate-300 px-2 py-1.5 text-sm"
             />
+          </label>
+          <label className="flex items-start gap-2 text-sm text-slate-600">
+            <input
+              type="checkbox"
+              disabled={disabled}
+              checked={allowInvalidCerts}
+              onChange={(event) => setAllowInvalidCerts(event.target.checked)}
+              className="mt-1"
+            />
+            <span>
+              忽略 TLS 证书校验（仅用于自签名/内网证书）
+              <span className="mt-0.5 block text-xs text-slate-400">
+                开启后会接受无效或自签名的 HTTPS 证书，请只在自己信任的服务器上使用。
+              </span>
+            </span>
           </label>
           {error ? (
             <div role="alert" className="rounded bg-red-50 px-3 py-2 text-sm text-red-700">

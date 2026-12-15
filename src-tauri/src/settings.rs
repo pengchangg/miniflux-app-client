@@ -16,6 +16,8 @@ pub struct ReaderSettings {
     pub base_url: String,
     #[serde(default)]
     pub api_key: String,
+    #[serde(default)]
+    pub allow_invalid_certs: bool,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -23,6 +25,8 @@ pub struct ReaderSettings {
 struct ConfigFile {
     #[serde(default)]
     base_url: String,
+    #[serde(default)]
+    allow_invalid_certs: bool,
 }
 
 fn config_dir(app: &AppHandle) -> Result<PathBuf, String> {
@@ -81,10 +85,10 @@ fn write_api_key_keyring(api_key: &str) -> Result<(), String> {
 
 pub fn load(app: &AppHandle) -> Result<ReaderSettings, String> {
     let dir = config_dir(app)?;
-    let base_url = fs::read_to_string(settings_path(&dir))
+    let (base_url, allow_invalid_certs) = fs::read_to_string(settings_path(&dir))
         .ok()
         .and_then(|content| serde_json::from_str::<ConfigFile>(&content).ok())
-        .map(|config| config.base_url)
+        .map(|config| (config.base_url, config.allow_invalid_certs))
         .unwrap_or_default();
 
     #[cfg(any(target_os = "macos", target_os = "windows"))]
@@ -106,13 +110,18 @@ pub fn load(app: &AppHandle) -> Result<ReaderSettings, String> {
         }
     };
 
-    Ok(ReaderSettings { base_url, api_key })
+    Ok(ReaderSettings {
+        base_url,
+        api_key,
+        allow_invalid_certs,
+    })
 }
 
 pub fn save(app: &AppHandle, settings: &ReaderSettings) -> Result<(), String> {
     let dir = config_dir(app)?;
     let config = ConfigFile {
         base_url: settings.base_url.clone(),
+        allow_invalid_certs: settings.allow_invalid_certs,
     };
     let json = serde_json::to_string_pretty(&config)
         .map_err(|error| format!("无法序列化配置: {error}"))?;

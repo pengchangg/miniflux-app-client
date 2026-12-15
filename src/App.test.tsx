@@ -40,7 +40,11 @@ function makeBackend(overrides: Partial<ReaderBackend> = {}): ReaderBackend {
     listEntries: vi.fn(async () => entries),
     updateEntries: vi.fn(async () => undefined),
     syncNow: vi.fn(async () => undefined),
-    getSettings: vi.fn(async () => ({ baseUrl: "https://example.com", apiKey: "token" })),
+    getSettings: vi.fn(async () => ({
+      baseUrl: "https://example.com",
+      apiKey: "token",
+      allowInvalidCerts: false,
+    })),
     testConnection: vi.fn(async (settings) => ({
       baseUrl: settings.baseUrl,
       username: "tester",
@@ -86,7 +90,7 @@ describe("App", () => {
       syncStatus: "idle",
     });
     const backend = makeBackend({
-      getSettings: vi.fn(async () => ({ baseUrl: "", apiKey: "" })),
+      getSettings: vi.fn(async () => ({ baseUrl: "", apiKey: "", allowInvalidCerts: false })),
       saveSettings: vi.fn(async (settings) => ({
         baseUrl: settings.baseUrl,
         username: "alice",
@@ -102,12 +106,14 @@ describe("App", () => {
     fireEvent.change(screen.getByLabelText("API Key"), {
       target: { value: "secret-key" },
     });
+    fireEvent.click(screen.getByLabelText(/忽略 TLS 证书校验/));
     fireEvent.click(screen.getByRole("button", { name: "保存" }));
 
     await waitFor(() =>
       expect(backend.saveSettings).toHaveBeenCalledWith({
         baseUrl: "https://reader.example.com",
         apiKey: "secret-key",
+        allowInvalidCerts: true,
       }),
     );
     await waitFor(() =>

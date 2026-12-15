@@ -14,6 +14,8 @@ pub fn ping() -> &'static str {
 pub struct ReaderSettingsDto {
     pub base_url: String,
     pub api_key: String,
+    #[serde(default)]
+    pub allow_invalid_certs: bool,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -66,12 +68,17 @@ fn normalize_settings(settings: ReaderSettingsDto) -> ReaderSettings {
     ReaderSettings {
         base_url: settings.base_url.trim().trim_end_matches('/').to_string(),
         api_key: settings.api_key.trim().to_string(),
+        allow_invalid_certs: settings.allow_invalid_certs,
     }
 }
 
 async fn verify_connection(settings: &ReaderSettings) -> Result<ConnectionInfoDto, String> {
-    let client = MinifluxClient::new(&settings.base_url, &settings.api_key)
-        .map_err(|error| error.to_string())?;
+    let client = MinifluxClient::new_with_tls_verification(
+        &settings.base_url,
+        &settings.api_key,
+        !settings.allow_invalid_certs,
+    )
+    .map_err(|error| error.to_string())?;
     let user = client
         .me()
         .await
@@ -94,7 +101,12 @@ fn load_client(app: &AppHandle) -> Result<MinifluxClient, String> {
     if settings.base_url.trim().is_empty() || settings.api_key.trim().is_empty() {
         return Err("尚未配置 Miniflux 服务器地址和 API Key，请先打开“设置”".to_string());
     }
-    MinifluxClient::new(&settings.base_url, &settings.api_key).map_err(|error| error.to_string())
+    MinifluxClient::new_with_tls_verification(
+        &settings.base_url,
+        &settings.api_key,
+        !settings.allow_invalid_certs,
+    )
+    .map_err(|error| error.to_string())
 }
 
 fn parse_status(value: Option<&str>) -> Result<Option<EntryStatus>, String> {
@@ -135,6 +147,7 @@ pub async fn get_settings(app: AppHandle) -> Result<ReaderSettingsDto, String> {
     Ok(ReaderSettingsDto {
         base_url: settings.base_url,
         api_key: settings.api_key,
+        allow_invalid_certs: settings.allow_invalid_certs,
     })
 }
 
@@ -164,8 +177,12 @@ pub async fn list_entries(
     if stored.base_url.trim().is_empty() || stored.api_key.trim().is_empty() {
         return Ok(Vec::new());
     }
-    let client = MinifluxClient::new(&stored.base_url, &stored.api_key)
-        .map_err(|error| error.to_string())?;
+    let client = MinifluxClient::new_with_tls_verification(
+        &stored.base_url,
+        &stored.api_key,
+        !stored.allow_invalid_certs,
+    )
+    .map_err(|error| error.to_string())?;
     let query = query.unwrap_or_default();
     let entries_query = EntryQuery {
         status: parse_status(query.status.as_deref())?,

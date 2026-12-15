@@ -20,6 +20,7 @@ Tauri 2 + React + Rust 的 Miniflux 桌面阅读客户端基础骨架。完整�
 
 - Miniflux 服务器地址：例如 `https://miniflux.example.com`
 - API Key：在 Miniflux 的“设置 → API 密钥”中创建
+- 自签名证书：如果内网 Miniflux 使用自签名或私有 CA 证书，可勾选“忽略 TLS 证书校验”（仅在自己信任的服务器上使用）
 
 Windows / macOS 下 API Key 保存在系统密钥环（Windows Credential Manager / Keychain），
 服务器地址保存在应用配置目录的 `settings.json`；Linux / WSL 开发环境回退为配置目录下权限为

@@ -104,6 +104,17 @@ pub struct MinifluxClient {
 
 impl MinifluxClient {
     pub fn new(base_url: impl AsRef<str>, token: impl Into<String>) -> Result<Self> {
+        Self::new_with_tls_verification(base_url, token, true)
+    }
+
+    /// Creates a client; when `verify_tls` is false, invalid/self-signed server
+    /// certificates are accepted. Intended only for explicit homelab/self-hosted
+    /// Miniflux setups.
+    pub fn new_with_tls_verification(
+        base_url: impl AsRef<str>,
+        token: impl Into<String>,
+        verify_tls: bool,
+    ) -> Result<Self> {
         let base_url = base_url.as_ref().trim().trim_end_matches('/').to_string();
         let token = token.into();
 
@@ -119,10 +130,13 @@ impl MinifluxClient {
             return Err(CoreError::Config("Miniflux API token is empty".into()));
         }
 
-        let http = reqwest::Client::builder()
+        let mut builder = reqwest::Client::builder()
             .timeout(Duration::from_secs(30))
-            .user_agent("MinifluxReader/0.1")
-            .build()?;
+            .user_agent("MinifluxReader/0.1");
+        if !verify_tls {
+            builder = builder.danger_accept_invalid_certs(true);
+        }
+        let http = builder.build()?;
 
         Ok(Self {
             base_url,
