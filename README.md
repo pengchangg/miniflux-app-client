@@ -55,6 +55,20 @@ pnpm tauri dev        # WSLg 下启动 Tauri Linux 开发窗口
 3. Rust core fmt / clippy / test；
 4. `ubuntu-latest`、`windows-latest`、`macos-latest` 上的 Tauri shell 编译。
 
+## 手动构建 Windows 安装包（不发布 Release）
+
+仓库提供 `.github/workflows/build-windows.yml`，仅手动触发，构建未签名的 NSIS 安装包并上传为 Actions artifact：
+
+```bash
+gh workflow run build-windows.yml --ref main
+gh run list --workflow build-windows.yml
+# 等待完成后下载 artifact
+gh run download <run-id> -n miniflux-reader-windows-nsis -D ./windows-package
+```
+
+也可以在 GitHub 页面：`Actions → Build Windows package (manual) → Run workflow`。
+下载后的 artifact 压缩包内即包含 NSIS 安装包 `.exe`，解压后直接运行即可；该产物未签名，Windows 可能显示 SmartScreen 提示。
+
 ## 发布与自动更新配置
 
 `.github/workflows/release.yml` 在推送 `v*` tag 或手动触发时构建并上传草稿 Release：
