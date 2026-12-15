@@ -1,0 +1,31 @@
+node_modules/
+dist/
+*.tsbuildinfo
+.DS_Store
+*.log
+.env
+.env.*
+!.env.example
+
+# Rust
+target/
+src-tauri/target/
+crates/*/target/
+**/*.rs.bk
+
+# SQLite / app data
+*.db
+*.db-shm
+*.db-wal
+
+# Test output
+coverage/
+playwright-report/
+test-results/
+
+# Tauri
+src-tauri/gen/schemas/
+
+# Local secrets
+*.pem
+*.key
