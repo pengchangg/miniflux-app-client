@@ -1,5 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
-import type { Entry, EntryQuery, ReaderBackend } from "./models";
+import type { ConnectionInfo, Entry, EntryQuery, ReaderBackend, ReaderSettings } from "./models";
 
 declare global {
   interface Window {
@@ -70,6 +70,15 @@ const demoBackend: ReaderBackend = {
   async syncNow() {
     // No-op in browser demo.
   },
+  async getSettings() {
+    return { baseUrl: "https://demo.miniflux.app", apiKey: "demo" };
+  },
+  async testConnection(settings: ReaderSettings): Promise<ConnectionInfo> {
+    return { baseUrl: settings.baseUrl, username: "demo", version: "demo" };
+  },
+  async saveSettings(settings: ReaderSettings): Promise<ConnectionInfo> {
+    return { baseUrl: settings.baseUrl, username: "demo", version: "demo" };
+  },
 };
 
 const tauriBackend: ReaderBackend = {
@@ -81,6 +90,15 @@ const tauriBackend: ReaderBackend = {
   },
   syncNow() {
     return invoke<void>("sync_now");
+  },
+  getSettings() {
+    return invoke<ReaderSettings>("get_settings");
+  },
+  testConnection(settings) {
+    return invoke<ConnectionInfo>("test_connection", { settings });
+  },
+  saveSettings(settings) {
+    return invoke<ConnectionInfo>("save_settings", { settings });
   },
 };
 

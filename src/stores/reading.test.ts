@@ -22,6 +22,17 @@ function makeBackend(overrides: Partial<ReaderBackend> = {}): ReaderBackend {
     listEntries: vi.fn(async () => [entry]),
     updateEntries: vi.fn(async () => undefined),
     syncNow: vi.fn(async () => undefined),
+    getSettings: vi.fn(async () => ({ baseUrl: "https://example.com", apiKey: "token" })),
+    testConnection: vi.fn(async (settings) => ({
+      baseUrl: settings.baseUrl,
+      username: "tester",
+      version: "2.0.0",
+    })),
+    saveSettings: vi.fn(async (settings) => ({
+      baseUrl: settings.baseUrl,
+      username: "tester",
+      version: "2.0.0",
+    })),
     ...overrides,
   };
 }

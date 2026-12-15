@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { SettingsDialog } from "./components/SettingsDialog";
 import { filterEntries } from "./lib/filter";
 import type { ReaderAction } from "./lib/shortcuts";
 import { resolveShortcut } from "./lib/shortcuts";
@@ -47,6 +48,9 @@ function EntryList({
 }
 
 export default function App({ backend }: { backend?: ReaderBackend }) {
+  const storeBackend = useReaderStore((state) => state.backend);
+  const activeBackend = backend ?? storeBackend;
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const entries = useReaderStore((state) => state.entries);
   const filter = useReaderStore((state) => state.filter);
   const selectedId = useReaderStore((state) => state.selectedId);
@@ -66,6 +70,23 @@ export default function App({ backend }: { backend?: ReaderBackend }) {
   useEffect(() => {
     void init(backend);
   }, [backend, init]);
+
+  useEffect(() => {
+    let cancelled = false;
+    void activeBackend
+      .getSettings()
+      .then((settings) => {
+        if (!cancelled && (!settings.baseUrl.trim() || !settings.apiKey.trim())) {
+          setSettingsOpen(true);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setSettingsOpen(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeBackend]);
 
   const visible = useMemo(() => filterEntries(entries, filter), [entries, filter]);
   const selected = visible.find((entry) => entry.id === selectedId) ?? null;
@@ -154,6 +175,13 @@ export default function App({ backend }: { backend?: ReaderBackend }) {
         </span>
         <button
           type="button"
+          onClick={() => setSettingsOpen(true)}
+          className="rounded border border-slate-300 px-2 py-1 text-sm hover:bg-slate-50"
+        >
+          设置
+        </button>
+        <button
+          type="button"
           onClick={() => void refresh()}
           className="rounded border border-slate-300 px-2 py-1 text-sm hover:bg-slate-50"
         >
@@ -238,6 +266,16 @@ export default function App({ backend }: { backend?: ReaderBackend }) {
           )}
         </article>
       </div>
+
+      <SettingsDialog
+        open={settingsOpen}
+        backend={activeBackend}
+        onClose={() => setSettingsOpen(false)}
+        onSaved={() => {
+          setSettingsOpen(false);
+          void init(backend);
+        }}
+      />
     </div>
   );
 }

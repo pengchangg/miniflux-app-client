@@ -1,4 +1,5 @@
 mod commands;
+mod settings;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -13,6 +14,9 @@ pub fn run() {
         .plugin(tauri_plugin_updater::Builder::new().build())
         .invoke_handler(tauri::generate_handler![
             commands::ping,
+            commands::get_settings,
+            commands::test_connection,
+            commands::save_settings,
             commands::list_entries,
             commands::update_entries,
             commands::sync_now

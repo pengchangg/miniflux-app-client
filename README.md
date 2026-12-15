@@ -14,6 +14,17 @@ Tauri 2 + React + Rust 的 Miniflux 桌面阅读客户端基础骨架。完整�
 - 测试：Vitest + Testing Library、Playwright Web E2E、Rust 单元/集成测试。
 - CI/CD：`.github/workflows/ci.yml`、`.github/workflows/release.yml`。
 
+## 首次启动配置
+
+应用首次启动会自动弹出连接设置，也可以点击右上角“设置”打开：
+
+- Miniflux 服务器地址：例如 `https://miniflux.example.com`
+- API Key：在 Miniflux 的“设置 → API 密钥”中创建
+
+Windows / macOS 下 API Key 保存在系统密钥环（Windows Credential Manager / Keychain），
+服务器地址保存在应用配置目录的 `settings.json`；Linux / WSL 开发环境回退为配置目录下权限为
+`0600` 的 `api-key` 文件，也支持通过 `MINIFLUX_API_KEY` 环境变量提供初始 Key。
+
 ## 本地开发（WSL / Linux）
 
 ```bash

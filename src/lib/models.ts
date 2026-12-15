@@ -41,8 +41,22 @@ export interface EntryChanges {
   starred?: boolean;
 }
 
+export interface ReaderSettings {
+  baseUrl: string;
+  apiKey: string;
+}
+
+export interface ConnectionInfo {
+  baseUrl: string;
+  username: string;
+  version: string;
+}
+
 export interface ReaderBackend {
   listEntries(query?: EntryQuery): Promise<Entry[]>;
   updateEntries(entryIds: number[], changes: EntryChanges): Promise<void>;
   syncNow(): Promise<void>;
+  getSettings(): Promise<ReaderSettings>;
+  testConnection(settings: ReaderSettings): Promise<ConnectionInfo>;
+  saveSettings(settings: ReaderSettings): Promise<ConnectionInfo>;
 }
